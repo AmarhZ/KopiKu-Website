@@ -1,0 +1,16 @@
+Letakkan foto menu di folder ini. Format JPG, persegi (1:1), sekitar 800 x 800 piksel.
+Nama berkas harus persis seperti berikut. Menu yang belum ada fotonya tetap memakai ilustrasi.
+
+cream.jpg      Gula Aren Cengkih Latte
+latte.jpg      Caffe Latte
+black.jpg      Americano
+iced.jpg       Es Kopi Susu
+matcha.jpg     Matcha Latte
+choco.jpg      Cokelat Klasik
+tea.jpg        Lemon Tea Segar
+croissant.jpg  Croissant Mentega
+avo.jpg        Roti Panggang Alpukat
+berry.jpg      Toast Stroberi Keju
+pancake.jpg    Pancake Pisang
+nasi.jpg       Nasi Goreng
+brownie.jpg    Brownies Cokelat

@@ -1,0 +1,26 @@
+{
+  "name": "kopiku",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/foto.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/foto.mjs",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "preview": "npx serve out"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  }
+}
