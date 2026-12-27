@@ -16,6 +16,7 @@ const bersih = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 
 export function Header() {
   const pathname = bersih(usePathname());
+  const atas = pathname === "/";
   const [buka, setBuka] = useState(false);
   const [gelap, setGelap] = useState(false);
 
@@ -36,7 +37,7 @@ export function Header() {
   };
 
   return (
-    <header>
+    <header className={atas ? "over" : undefined}>
       <nav className="wrap">
         <Link className="logo" href="/">{KAFE.nama}</Link>
         <ul id="links" className={buka ? "open" : undefined}>
@@ -47,6 +48,7 @@ export function Header() {
           ))}
         </ul>
         <div className="navbtns">
+          <Link className="btn navcta" href="/menu">Pesan sekarang</Link>
           <button className="theme" type="button" aria-pressed={gelap} onClick={ganti}>
             {gelap ? "Mode terang" : "Mode gelap"}
           </button>

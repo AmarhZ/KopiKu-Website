@@ -5,7 +5,7 @@ export type MenuId =
   | "croissant" | "avo" | "berry" | "pancake" | "nasi" | "brownie";
 
 export interface MenuItem {
-  /** Kode unik. Juga nama berkas foto: public/foto/<id>.jpg */
+  /** Kode unik. Foto menu disimpan di slot "menu-<id>". */
   id: MenuId;
   nama: string;
   kategori: Kategori;
@@ -23,8 +23,6 @@ export interface MenuItem {
   label?: string[];
   /** Isi true untuk menandai menu yang sedang habis. */
   habis?: boolean;
-  /** Alamat foto khusus. Jika kosong dipakai /foto/<id>.jpg bila ada. */
-  foto?: string;
 }
 
 export const MENU: MenuItem[] = [

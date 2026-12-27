@@ -5,7 +5,7 @@ import { StatusPill } from "./StatusPill";
 export function Footer() {
   return (
     <>
-      <div className="band">
+      <div className="foot">
         <div className="wrap visit">
           <div>
             <h3>Jam buka</h3>
@@ -26,18 +26,19 @@ export function Footer() {
               <br />
               {KAFE.alamat[1]}
             </p>
+            <p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(KAFE.alamat.join(", "))}`} target="_blank" rel="noreferrer">Buka di Google Maps</a></p>
           </div>
           <div>
-            <h3>WhatsApp</h3>
+            <h3>Hubungi kami</h3>
             <p>
               <a href={waLink()}>{KAFE.waTampil}</a>
               <br />
-              Melayani pesanan untuk rapat dan arisan.
+              {KAFE.ig ? <a href={KAFE.ig}>Instagram</a> : "Melayani pesanan untuk rapat dan arisan."}
             </p>
           </div>
         </div>
       </div>
-      <footer className="wrap">
+      <footer className="wrap foottxt">
         {KAFE.nama}. Harga, jam buka, alamat, dan cerita di situs ini adalah contoh. Gambar berupa ilustrasi.
       </footer>
     </>

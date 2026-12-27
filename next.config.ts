@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
-// Hasil build berupa situs statis di folder "out", bisa diunggah ke hosting apa pun.
-// Hapus baris output dan trailingSlash kalau nanti butuh fitur server (API, database, dsb).
 const config: NextConfig = {
-  output: "export",
-  trailingSlash: true,
+  // Foto dilayani dari database lewat /api/foto/<slot>, jadi next/image tidak dipakai.
   images: { unoptimized: true },
 };
 

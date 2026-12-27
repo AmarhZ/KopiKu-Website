@@ -3,11 +3,11 @@ import { rupiah } from "@/lib/format";
 import { AddButton } from "./AddButton";
 import { Pic } from "./Pic";
 
-export function MenuCard({ item }: { item: MenuItem }) {
+export function MenuCard({ item, src }: { item: MenuItem; src?: string }) {
   return (
     <article className={`item${item.habis ? " sold" : ""}`}>
       <div className="ph">
-        <Pic item={item} />
+        <Pic item={item} src={src} />
         <div className="badges">
           {item.habis && <span className="b out">Habis</span>}
           {badgesOf(item).map((t) => (

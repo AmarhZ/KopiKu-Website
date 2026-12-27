@@ -1,49 +1,32 @@
-# KopiKu
+# KopiKu (Next.js + TypeScript + Neon)
 
-Website kafe KopiKu dengan Next.js (App Router) dan TypeScript.
-Halaman: Beranda, Tentang, Menu & harga, Kontak. Ada pesanan lewat WhatsApp, pencarian dan saringan menu,
-penanda buka atau tutup, galeri, dan mode gelap.
+Beranda memakai arah desain D (foto dulu). Foto dikelola dari halaman `/admin` dan disimpan di Postgres (Neon).
+Selama belum ada foto yang diunggah, situs memakai gambar ilustrasi bawaan.
 
 ## Menjalankan
+1. `npm install`
+2. Salin `.env.example` ke `.env.local`, isi `DATABASE_URL` (Neon) dan `ADMIN_PASSWORD`.
+3. `npm run dev`, buka http://localhost:3000 dan http://localhost:3000/admin
 
-Butuh Node.js 20 atau lebih baru.
+Tabel `foto` dibuat otomatis saat pertama dipakai. Tidak ada langkah migrasi manual.
 
-```bash
-npm install
-npm run dev        # buka http://localhost:3000
-npm run build      # hasil situs statis ada di folder "out"
-npm run typecheck  # periksa tipe TypeScript
-```
+## Deploy (Vercel + Neon)
+1. Buat proyek di neon.com, salin connection string (pilih yang pooled).
+2. Impor proyek ke Vercel, tambahkan environment variable `DATABASE_URL` dan `ADMIN_PASSWORD`.
+3. Deploy. Buka `/admin`, masuk, unggah foto.
+Proyek ini tidak lagi berupa situs statis (butuh server untuk admin dan database), jadi pilih hosting Node seperti Vercel.
 
-Isi folder `out` bisa diunggah ke hosting statis mana pun (Netlify, Cloudflare Pages, Vercel, hosting biasa).
-Untuk fitur server di kemudian hari, hapus `output: "export"` di `next.config.ts`.
+## Cara kerja foto
+- 29 tempat foto didefinisikan di `lib/slots.ts` (beranda, 13 menu, halaman Tentang, galeri). Tambah atau ubah di sana.
+- Browser mengecilkan foto (sisi terpanjang 1200 sampai 2000 px, JPEG) sebelum diunggah. Server menolak berkas di atas 4 MB, SVG, dan berkas yang isinya bukan JPEG/PNG/WebP.
+- Foto disimpan sebagai `bytea` dan dilayani lewat `/api/foto/<slot>?v=<versi>` dengan cache panjang.
+- Halaman publik diperbarui otomatis setelah unggah (maksimal 60 detik bila ada cache lama).
 
-## Mengubah isi
+## Keamanan admin
+- Tidak ada kata sandi bawaan. `ADMIN_PASSWORD` wajib diisi (minimal 8 karakter).
+- Sesi memakai cookie httpOnly, SameSite=Strict, berlaku 7 hari. Mengganti kata sandi membatalkan semua sesi.
+- Pembatas percobaan login (5 kali per 10 menit per IP) disimpan di memori server, jadi hanya penahan dasar. Pakai kata sandi yang panjang.
+- Hanya satu akun admin bersama.
 
-| Yang diubah | Berkas |
-| --- | --- |
-| Nama kafe, nomor WhatsApp, Instagram, alamat, jam buka, zona waktu, ulasan, galeri | `lib/config.ts` |
-| Menu, harga, penjelasan, label, menu habis | `lib/menu.ts` |
-| Teks halaman | `app/**/page.tsx` |
-| Warna, huruf, tata letak | `app/globals.css` |
-
-Menandai menu habis: tambahkan `habis: true` pada menu itu di `lib/menu.ts`.
-
-## Foto asli menu
-
-Taruh foto persegi (sekitar 800 x 800 piksel) di `public/foto/` dengan nama sesuai kode menu,
-misalnya `latte.jpg`. Daftar kode ada di `public/foto/BACA-SAYA.txt`. Format yang didukung: jpg, jpeg, png, webp.
-Jalankan ulang `npm run dev` atau `npm run build`, foto otomatis menggantikan ilustrasi.
-Menu yang belum punya foto tetap memakai ilustrasi.
-
-## Struktur
-
-```
-app/            halaman dan layout (Beranda, about, menu, kontak)
-components/     komponen: Header, Footer, MenuCard, MenuExplorer, keranjang, galeri, formulir kontak
-lib/            data bertipe (menu, config), ilustrasi SVG, format Rupiah, tautan WhatsApp, status buka
-public/foto/    foto menu
-scripts/        pencatat foto otomatis
-```
-
-Semua nama, harga, jam buka, alamat, dan cerita masih contoh. Ganti dengan data asli sebelum dipublikasikan.
+## Pengaturan lain
+Nama, nomor WhatsApp, jam buka, alamat: `lib/config.ts`. Menu dan harga: `lib/menu.ts`.

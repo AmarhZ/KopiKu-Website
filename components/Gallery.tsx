@@ -3,8 +3,9 @@
 import { useRef, type KeyboardEvent } from "react";
 import { GALERI } from "@/lib/config";
 import { Scene } from "./Art";
+import { FotoImg } from "./FotoImg";
 
-export function Gallery() {
+export function Gallery({ fotos }: { fotos: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null);
   const geser = (arah: 1 | -1) => {
     const el = ref.current;
@@ -28,12 +29,8 @@ export function Gallery() {
         {GALERI.map((g, i) => (
           <figure key={g.judul}>
             <div className="pic">
-              {g.foto ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={g.foto} alt={g.judul} />
-              ) : (
-                <Scene name={g.scene} index={i} label={g.judul} />
-              )}
+              <Scene name={g.scene} index={i} label={g.judul} />
+              {fotos[`galeri-${i + 1}`] && <FotoImg src={fotos[`galeri-${i + 1}`]} alt={g.judul} />}
             </div>
             <figcaption>{g.judul}</figcaption>
           </figure>

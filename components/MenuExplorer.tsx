@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MENU, type Kategori, type MenuItem } from "@/lib/menu";
 import { rupiah } from "@/lib/format";
+import { slotMenu } from "@/lib/slots";
 import { AddButton } from "./AddButton";
 import { MenuCard } from "./MenuCard";
 
@@ -34,7 +35,7 @@ function cocok(m: MenuItem, kat: Kat, q: string, on: Saring[]): boolean {
   return true;
 }
 
-export function MenuExplorer() {
+export function MenuExplorer({ fotos }: { fotos: Record<string, string> }) {
   const [kat, setKat] = useState<Kat>("semua");
   const [tampilan, setTampilan] = useState<Tampilan>("foto");
   const [q, setQ] = useState("");
@@ -94,7 +95,7 @@ export function MenuExplorer() {
 
       {daftar.length > 0 && tampilan === "foto" && (
         <div className="grid">
-          {daftar.map((m) => <MenuCard key={m.id} item={m} />)}
+          {daftar.map((m) => <MenuCard key={m.id} item={m} src={fotos[slotMenu(m.id)]} />)}
         </div>
       )}
 

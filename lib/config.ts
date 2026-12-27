@@ -8,8 +8,6 @@ export interface Testimoni {
 export interface FotoGaleri {
   judul: string;
   scene: "desk" | "bar" | "win" | "beans";
-  /** Isi dengan alamat foto asli, misalnya "/galeri/meja.jpg" (taruh di folder public). */
-  foto?: string;
 }
 
 export const KAFE = {
