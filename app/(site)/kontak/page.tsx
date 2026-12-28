@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { StatusPill } from "@/components/StatusPill";
-import { KAFE } from "@/lib/config";
+import { getPengaturan } from "@/lib/pengaturan-store";
 import { waLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Kontak" };
+export const metadata: Metadata = {
+  title: "Kontak",
+  description: "Hubungi KopiKu lewat WhatsApp, lihat jam buka dan alamat.",
+  alternates: { canonical: "/kontak" },
+};
+export const revalidate = 60;
 
-export default function Kontak() {
+export default async function Kontak() {
+  const { p, diubah } = await getPengaturan();
+  const contoh = !diubah.includes("alamat1");
   return (
     <div className="wrap center end">
       <h1>Kontak</h1>
@@ -18,7 +25,7 @@ export default function Kontak() {
             <h3>Jam buka</h3>
             <table className="hours">
               <tbody>
-                {KAFE.jamTeks.map(([hari, jam]) => (
+                {p.jamTeks.map(([hari, jam]) => (
                   <tr key={hari}><td>{hari}</td><td>{jam}</td></tr>
                 ))}
               </tbody>
@@ -26,13 +33,13 @@ export default function Kontak() {
             <p style={{ marginTop: 14 }}><StatusPill /></p>
           </div>
           <div className="panel">
-            <h3>Alamat (contoh)</h3>
-            <p>{KAFE.alamat[0]}<br />{KAFE.alamat[1]}</p>
+            <h3>Alamat{contoh ? " (contoh)" : ""}</h3>
+            <p>{p.alamat[0]}<br />{p.alamat[1]}</p>
           </div>
           <div className="panel">
             <h3>WhatsApp</h3>
-            <p><a href={waLink()}>{KAFE.waTampil}</a></p>
-            {KAFE.ig && <p style={{ marginTop: 10 }}><a href={KAFE.ig}>Instagram</a></p>}
+            <p><a href={waLink(p.wa)}>{p.waTampil}</a></p>
+            {p.ig && <p style={{ marginTop: 10 }}><a href={p.ig} target="_blank" rel="noreferrer">Instagram</a></p>}
           </div>
         </div>
       </div>

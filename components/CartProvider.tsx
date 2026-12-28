@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { menuById, type MenuId } from "@/lib/menu";
+import { cariMenu } from "@/lib/menu";
+import { useSitus } from "./SitusProvider";
 
 type Isi = Record<string, number>;
 
@@ -11,7 +12,7 @@ interface CartValue {
   total: number;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (id: MenuId) => void;
+  add: (id: string) => void;
   change: (id: string, delta: number) => void;
   clear: () => void;
 }
@@ -20,6 +21,7 @@ const Ctx = createContext<CartValue | null>(null);
 const KEY = "kopiku-cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { menu } = useSitus();
   const [items, setItems] = useState<Isi>({});
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -40,7 +42,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [items, ready]);
 
-  const add = useCallback((id: MenuId) => setItems((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 })), []);
+  const add = useCallback((id: string) => setItems((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 })), []);
   const change = useCallback(
     (id: string, delta: number) =>
       setItems((c) => {
@@ -53,29 +55,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setItems({}), []);
 
   const value = useMemo<CartValue>(() => {
-    const valid = Object.entries(items).filter(([id, n]) => n > 0 && safeMenu(id));
+    // Menu yang sudah dihapus atau sedang habis tidak ikut dihitung.
+    const tersedia = (id: string) => {
+      const m = cariMenu(menu, id);
+      return m && !m.habis ? m : null;
+    };
+    const valid = Object.entries(items).filter(([id, n]) => n > 0 && tersedia(id));
     return {
       items: Object.fromEntries(valid),
       count: valid.reduce((s, [, n]) => s + n, 0),
-      total: valid.reduce((s, [id, n]) => s + (safeMenu(id)?.harga ?? 0) * n, 0),
+      total: valid.reduce((s, [id, n]) => s + (tersedia(id)?.harga ?? 0) * n, 0),
       open,
       setOpen,
       add,
       change,
       clear,
     };
-  }, [items, open, add, change, clear]);
+  }, [items, open, add, change, clear, menu]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-function safeMenu(id: string) {
-  try {
-    return menuById(id as MenuId);
-  } catch {
-    return null;
-  }
-}
 
 export function useCart(): CartValue {
   const v = useContext(Ctx);

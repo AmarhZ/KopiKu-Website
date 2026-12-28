@@ -3,35 +3,65 @@ import { AddButton } from "@/components/AddButton";
 import { Foto } from "@/components/Foto";
 import { StatusPill } from "@/components/StatusPill";
 import { KAFE, TESTIMONI } from "@/lib/config";
+import { getMenu } from "@/lib/menu-store";
+import { getPengaturan } from "@/lib/pengaturan-store";
 import { rupiah } from "@/lib/format";
-import { badgesOf, menuById, type MenuId } from "@/lib/menu";
+import { badgesOf } from "@/lib/menu";
+import { urlSitus } from "@/lib/situs";
 import { slotMenu } from "@/lib/slots";
 import { waLink } from "@/lib/whatsapp";
 
 export const revalidate = 60;
 
-const FAVORIT: MenuId[] = ["iced", "matcha", "choco", "croissant", "avo", "brownie"];
-const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(KAFE.alamat.join(", "))}`;
+const jamIso = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const json = (o: object) => JSON.stringify(o).replace(/</g, "\\u003c");
 
-function Kotak({ slot, label, className = "" }: { slot: string; label: string; className?: string }) {
+
+function Kotak({ slot, label, sizes, className = "" }: { slot: string; label: string; sizes: string; className?: string }) {
   return (
     <div className={`hm-ph ${className}`}>
-      <Foto slot={slot} />
+      <Foto slot={slot} sizes={sizes} />
       <span className="hm-cap">{label}</span>
     </div>
   );
 }
 
-export default function Beranda() {
+export default async function Beranda() {
+  const [menu, { p, diubah }] = await Promise.all([getMenu(), getPengaturan()]);
+  const contoh = !diubah.includes("alamat1");
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.alamat.join(", "))}`;
+  const bertanda = menu.filter((m) => m.favorit);
+  const favorit = (bertanda.length > 0 ? bertanda : menu).slice(0, 6);
+  const ld: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "CafeOrCoffeeShop",
+    name: KAFE.nama,
+    url: urlSitus().origin,
+    telephone: `+${p.wa}`,
+    description: p.heroSub,
+    servesCuisine: ["Kopi", "Sarapan"],
+    menu: `${urlSitus().origin}/menu`,
+    image: `${urlSitus().origin}/opengraph-image`,
+    // Alamat dan jam hanya dikirim ke mesin pencari bila sudah diisi admin, bukan data contoh.
+    ...(!contoh && { address: { "@type": "PostalAddress", streetAddress: p.alamat[0], addressLocality: p.alamat[1], addressCountry: "ID" } }),
+    ...(p.ig && { sameAs: [p.ig] }),
+    ...(diubah.some((k) => k.endsWith("Kerja") || k.endsWith("Akhir")) && {
+      openingHoursSpecification: [
+        { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: jamIso(p.jam[1][0]), closes: jamIso(p.jam[1][1]) },
+        { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: jamIso(p.jam[6][0]), closes: jamIso(p.jam[6][1]) },
+      ],
+    }),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json(ld) }} />
       <section className="hm-hero">
-        <div className="hm-bg"><Foto slot="beranda-hero" prioritas /></div>
+        <div className="hm-bg"><Foto slot="beranda-hero" sizes="100vw" prioritas /></div>
         <div className="hm-scrim" />
         <div className="hm-wrap hm-herotxt">
           <StatusPill />
-          <h1>Kopi enak, waktu santai.</h1>
-          <p>Kopi diseduh saat dipesan, makanan dari dapur sendiri.</p>
+          <h1>{p.heroJudul}</h1>
+          <p>{p.heroSub}</p>
           <div className="hm-cta">
             <Link className="btn" href="/menu">Pesan sekarang</Link>
             <Link className="btn ghost" href="/menu#harga">Lihat menu &amp; harga</Link>
@@ -40,28 +70,28 @@ export default function Beranda() {
       </section>
 
       <div className="hm-wrap hm-info">
-        <div><b>Jam buka</b><p>{KAFE.jamTeks.map(([h, j]) => `${h} ${j}`).join(" · ")}</p></div>
-        <div><b>Alamat (contoh)</b><p>{KAFE.alamat.join(", ")} · <a href={maps} target="_blank" rel="noreferrer">Buka di Maps</a></p></div>
-        <div><b>WhatsApp</b><p><a href={waLink()}>{KAFE.waTampil}</a></p></div>
+        <div><b>Jam buka</b><p>{p.jamTeks.map(([h, j]) => `${h} ${j}`).join(" · ")}</p></div>
+        <div><b>Alamat{contoh ? " (contoh)" : ""}</b><p>{p.alamat.join(", ")} · <a href={maps} target="_blank" rel="noreferrer">Buka di Maps</a></p></div>
+        <div><b>WhatsApp</b><p><a href={waLink(p.wa)}>{p.waTampil}</a></p></div>
       </div>
 
       <div className="hm-wrap hm-intro">
-        <h2>Dibuat pelan-pelan, disajikan hangat.</h2>
+        <h2>{p.introJudul}</h2>
         <div>
-          <p>Tempat singgah untuk sarapan, bekerja, atau bertemu teman. Kedai kecil untuk siapa saja yang butuh jeda, dengan kopi yang dibuat sungguh-sungguh.</p>
+          <p>{p.introTeks}</p>
           <Link href="/about">Kenali KopiKu</Link>
         </div>
       </div>
 
       <div className="hm-mosaic">
-        <Kotak slot="beranda-ruang" label="Dekat jendela" className="big" />
-        <Kotak slot="beranda-bar" label="Bar kopi" />
-        <Kotak slot="beranda-biji" label="Biji pilihan" />
+        <Kotak slot="beranda-ruang" label="Dekat jendela" sizes="(min-width:761px) 66vw, 100vw" className="big" />
+        <Kotak slot="beranda-bar" label="Bar kopi" sizes="(min-width:761px) 33vw, 100vw" />
+        <Kotak slot="beranda-biji" label="Biji pilihan" sizes="(min-width:761px) 33vw, 100vw" />
       </div>
       <div className="hm-row">
-        <Kotak slot="beranda-meja" label="Meja kerja" />
-        <Kotak slot="beranda-eskopi" label="Es kopi susu" />
-        <Kotak slot="beranda-sudut" label="Sudut tenang" />
+        <Kotak slot="beranda-meja" label="Meja kerja" sizes="(min-width:761px) 33vw, 100vw" />
+        <Kotak slot="beranda-eskopi" label="Es kopi susu" sizes="(min-width:761px) 33vw, 100vw" />
+        <Kotak slot="beranda-sudut" label="Sudut tenang" sizes="(min-width:761px) 33vw, 100vw" />
       </div>
 
       <section className="hm-wrap hm-fav">
@@ -70,11 +100,10 @@ export default function Beranda() {
           <Link href="/menu">Semua menu &amp; harga</Link>
         </div>
         <div className="hm-cards">
-          {FAVORIT.map((id) => {
-            const m = menuById(id);
+          {favorit.map((m) => {
             return (
-              <article className="hm-card" key={id}>
-                <Foto slot={slotMenu(id)} />
+              <article className="hm-card" key={m.id}>
+                <Foto slot={slotMenu(m.id)} sizes="(min-width:1000px) 380px, (min-width:640px) 50vw, 100vw" />
                 <div className="hm-shade" />
                 <div className="badges">{badgesOf(m).slice(0, 1).map((t) => <span className="b" key={t}>{t}</span>)}</div>
                 <div className="hm-cardtxt">
@@ -83,7 +112,7 @@ export default function Beranda() {
                     <p>{m.deskripsi}</p>
                     <span className="price">{rupiah(m.harga)}</span>
                   </div>
-                  <AddButton item={m} bulat />
+                  {m.habis ? <span className="b out">Habis</span> : <AddButton item={m} bulat />}
                 </div>
               </article>
             );
@@ -101,18 +130,18 @@ export default function Beranda() {
       )}
 
       <section className="hm-band">
-        <div className="hm-bg"><Foto slot="beranda-lebar" /></div>
+        <div className="hm-bg"><Foto slot="beranda-lebar" sizes="100vw" /></div>
         <div className="hm-scrimL" />
         <div className="hm-wrap hm-bandtxt">
-          <h2>Diseduh saat dipesan.</h2>
-          <p>Pilih menu, kirim lewat WhatsApp, lalu ambil di kafe.</p>
-          <a className="btn" href={waLink(`Halo ${KAFE.nama}, saya mau pesan.`)}>Pesan lewat WhatsApp</a>
+          <h2>{p.bandJudul}</h2>
+          <p>{p.bandTeks}</p>
+          <a className="btn" href={waLink(p.wa, `Halo ${KAFE.nama}, saya mau pesan.`)}>Pesan lewat WhatsApp</a>
         </div>
       </section>
 
       <div className="hm-row two">
-        <Kotak slot="beranda-dapur" label="Dapur kami, roti dipanggang tiap pagi" />
-        <Kotak slot="beranda-pelanggan" label="Teman ngobrol sore hari" />
+        <Kotak slot="beranda-dapur" label="Dapur kami, roti dipanggang tiap pagi" sizes="(min-width:761px) 50vw, 100vw" />
+        <Kotak slot="beranda-pelanggan" label="Teman ngobrol sore hari" sizes="(min-width:761px) 50vw, 100vw" />
       </div>
     </>
   );

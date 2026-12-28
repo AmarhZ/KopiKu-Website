@@ -1,4 +1,33 @@
-/** Pengaturan kafe. Ubah di sini, semua halaman ikut berubah. */
+/** Pengaturan tetap. Teks yang bisa diubah lewat admin ada di DEFAULT_TEKS di bawah. */
+
+export const KAFE = {
+  nama: "KopiKu",
+  /** Zona waktu kafe, dipakai untuk penanda buka atau tutup. */
+  zonaWaktu: "Asia/Jakarta",
+} as const;
+
+/**
+ * Nilai awal semua teks yang bisa diubah di /admin/teks.
+ * Nilai di database menimpa nilai ini; mengosongkan kolom di admin mengembalikan nilai ini.
+ */
+export const DEFAULT_TEKS: Record<string, string> = {
+  wa: "081343553656",
+  ig: "",
+  alamat1: "Jl. Melati No. 12",
+  alamat2: "Nama Kota Anda",
+  bukaKerja: "07:00",
+  tutupKerja: "21:00",
+  bukaAkhir: "08:00",
+  tutupAkhir: "22:00",
+  promo: "",
+  heroJudul: "Kopi enak, waktu santai.",
+  heroSub: "Kopi diseduh saat dipesan, makanan dari dapur sendiri.",
+  introJudul: "Dibuat pelan-pelan, disajikan hangat.",
+  introTeks: "Tempat singgah untuk sarapan, bekerja, atau bertemu teman. Kedai kecil untuk siapa saja yang butuh jeda, dengan kopi yang dibuat sungguh-sungguh.",
+  bandJudul: "Diseduh saat dipesan.",
+  bandTeks: "Pilih menu, kirim lewat WhatsApp, lalu ambil di kafe.",
+  tentangLead: "KopiKu berangkat dari keinginan sederhana: punya tempat ngopi yang terasa seperti milik sendiri. Tempat datang pagi-pagi untuk sarapan, membuka laptop siang hari, atau bertemu teman sepulang kerja.",
+};
 
 export interface Testimoni {
   nama: string;
@@ -9,33 +38,6 @@ export interface FotoGaleri {
   judul: string;
   scene: "desk" | "bar" | "win" | "beans";
 }
-
-export const KAFE = {
-  nama: "KopiKu",
-  /** Nomor WhatsApp untuk tautan, format internasional tanpa tanda plus. */
-  wa: "6281343553656",
-  /** Nomor yang ditampilkan di halaman. */
-  waTampil: "0813-4355-3656",
-  /** Alamat akun Instagram, misalnya "https://instagram.com/kopiku". Kosongkan jika belum ada. */
-  ig: "",
-  alamat: ["Jl. Melati No. 12", "Nama Kota Anda"],
-  /** Zona waktu kafe, dipakai untuk penanda buka atau tutup. */
-  zonaWaktu: "Asia/Jakarta",
-  /** Jam [buka, tutup] per hari, 0 = Minggu. */
-  jam: {
-    0: [8, 22],
-    1: [7, 21],
-    2: [7, 21],
-    3: [7, 21],
-    4: [7, 21],
-    5: [7, 21],
-    6: [8, 22],
-  } as Record<number, [number, number]>,
-  jamTeks: [
-    ["Senin sampai Jumat", "07.00 – 21.00"],
-    ["Sabtu dan Minggu", "08.00 – 22.00"],
-  ] as [string, string][],
-} as const;
 
 /** Isi dengan ulasan pelanggan asli. Bagian "Kata pelanggan" baru muncul jika daftar ini terisi. */
 export const TESTIMONI: Testimoni[] = [];

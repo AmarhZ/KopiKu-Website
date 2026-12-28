@@ -28,7 +28,7 @@ async function kecilkan(file: File, maksPx: number): Promise<Blob> {
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(bmp, 0, 0, w, h);
   bmp.close();
-  for (const q of [0.85, 0.75, 0.65]) {
+  for (const q of [0.9, 0.82, 0.72]) {
     const b = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", q));
     if (b && b.size <= 3.5 * 1024 * 1024) return b;
   }
@@ -55,7 +55,7 @@ export function SlotCard({ id, label, petunjuk, rasio, maksPx, url, info, bawaan
       const r = await fetch(`/api/admin/foto/${id}`, { method: "PUT", headers: { "Content-Type": blob.type }, body: blob });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.galat ?? "Gagal mengunggah.");
-      setPesan({ ok: true, teks: `Tersimpan (${Math.round(blob.size / 1024)} KB).` });
+      setPesan({ ok: true, teks: `Tersimpan. Dibuat ${j.lebar?.length ?? 1} ukuran WebP (${Math.round((j.bytes ?? blob.size) / 1024)} KB total).` });
       router.refresh();
     } catch (e) {
       setPratinjau(null);

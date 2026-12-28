@@ -3,7 +3,7 @@
  * Semua fungsi murni dan deterministik: hasilnya selalu sama di server dan di browser.
  * Kalau sudah punya foto asli, ilustrasi ini otomatis tertutup foto (lihat components/Pic.tsx).
  */
-import type { MenuId, MenuItem } from "./menu";
+import type { MenuItem } from "./menu";
 
 type Scatterer = (x: number, y: number, angle: number) => string;
 
@@ -60,7 +60,7 @@ const bread = (x: number, y: number, a: number) =>
 const slice = (x: number, y: number) =>
   C(x, y, 27, "#f7e3a1", 'stroke="#e8c766" stroke-width="3"') + scatter(5, x, y, 8, (a, b) => C(a, b, 2, "#8a6a2a"));
 
-const ART: Record<MenuId, () => string> = {
+const ART: Record<string, () => string> = {
   latte: () => cup("#b9804f", rosetta("#f8ead3")),
   black: () => cup("#2a150b", C(196, 200, 80, "none", 'stroke="#b9783f" stroke-width="9" stroke-opacity=".75"') + scatter(14, 196, 200, 70, (x, y) => C(x, y, rnd() * 3 + 1, "#c98d55"))),
   choco: () => cup("#5b321f", C(196, 200, 54, "#f3e2cf") + scatter(110, 196, 200, 50, (x, y) => C(x, y, rnd() * 2 + 0.8, "#6a3b22"))),
@@ -135,7 +135,7 @@ const ART: Record<MenuId, () => string> = {
 /** Isi SVG (viewBox 400x400) untuk satu menu. */
 export function artMarkup(m: MenuItem): string {
   seed = m.nama.length * 977 + 13;
-  return `<rect x="-200" y="-200" width="800" height="800" fill="${m.warna}"/>${ART[m.id]()}`;
+  return `<rect x="-200" y="-200" width="800" height="800" fill="${m.warna}"/>${(ART[m.id] ?? ART[m.kategori === "minuman" ? "latte" : "brownie"])()}`;
 }
 
 export type SceneName = "desk" | "bar" | "win" | "beans";

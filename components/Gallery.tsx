@@ -3,9 +3,10 @@
 import { useRef, type KeyboardEvent } from "react";
 import { GALERI } from "@/lib/config";
 import { Scene } from "./Art";
+import type { FotoRef } from "@/lib/foto-store-klien";
 import { FotoImg } from "./FotoImg";
 
-export function Gallery({ fotos }: { fotos: Record<string, string> }) {
+export function Gallery({ fotos }: { fotos: Record<string, FotoRef> }) {
   const ref = useRef<HTMLDivElement>(null);
   const geser = (arah: 1 | -1) => {
     const el = ref.current;
@@ -30,7 +31,7 @@ export function Gallery({ fotos }: { fotos: Record<string, string> }) {
           <figure key={g.judul}>
             <div className="pic">
               <Scene name={g.scene} index={i} label={g.judul} />
-              {fotos[`galeri-${i + 1}`] && <FotoImg src={fotos[`galeri-${i + 1}`]} alt={g.judul} />}
+              {fotos[`galeri-${i + 1}`] && <FotoImg foto={fotos[`galeri-${i + 1}`]} alt={g.judul} sizes="(max-width:640px) 82vw, 380px" />}
             </div>
             <figcaption>{g.judul}</figcaption>
           </figure>

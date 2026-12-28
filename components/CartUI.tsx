@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { menuById, type MenuId } from "@/lib/menu";
+import { cariMenu } from "@/lib/menu";
 import { rupiah } from "@/lib/format";
 import { pesanLengkap, waLink } from "@/lib/whatsapp";
 import { useCart } from "./CartProvider";
+import { useSitus } from "./SitusProvider";
 
 /** Bilah pesanan di bawah layar dan panel rincian pesanan. */
 export function CartUI() {
   const { items, count, total, open, setOpen, change, clear } = useCart();
+  const { menu, p } = useSitus();
   const [nama, setNama] = useState("");
   const [pengambilan, setPengambilan] = useState("Ambil di kafe");
   const [catatan, setCatatan] = useState("");
@@ -30,8 +32,11 @@ export function CartUI() {
     return () => removeEventListener("keydown", esc);
   }, [open, setOpen]);
 
-  const baris = Object.entries(items).map(([id, n]) => ({ m: menuById(id as MenuId), n }));
-  const href = waLink(pesanLengkap({ items, nama: nama.trim(), pengambilan, catatan: catatan.trim() }));
+  const baris = Object.entries(items).flatMap(([id, n]) => {
+    const m = cariMenu(menu, id);
+    return m ? [{ m, n }] : [];
+  });
+  const href = waLink(p.wa, pesanLengkap({ items, nama: nama.trim(), pengambilan, catatan: catatan.trim() }, menu));
 
   return (
     <>

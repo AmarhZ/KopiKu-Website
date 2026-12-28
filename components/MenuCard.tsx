@@ -1,13 +1,14 @@
 import { badgesOf, type MenuItem } from "@/lib/menu";
 import { rupiah } from "@/lib/format";
+import type { FotoRef } from "@/lib/foto-store-klien";
 import { AddButton } from "./AddButton";
 import { Pic } from "./Pic";
 
-export function MenuCard({ item, src }: { item: MenuItem; src?: string }) {
+export function MenuCard({ item, src }: { item: MenuItem; src?: FotoRef }) {
   return (
     <article className={`item${item.habis ? " sold" : ""}`}>
       <div className="ph">
-        <Pic item={item} src={src} />
+        <Pic item={item} src={src} sizes="(max-width:640px) 104px, (max-width:1000px) 33vw, 360px" />
         <div className="badges">
           {item.habis && <span className="b out">Habis</span>}
           {badgesOf(item).map((t) => (

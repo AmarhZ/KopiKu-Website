@@ -1,61 +1,111 @@
 import { cache } from "react";
+import sharp from "sharp";
 import { dbAktif, pool, siapkanSkema } from "./db";
-import { slotById } from "./slots";
 
 export const MIME_BOLEH = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAKS_BYTE = 4 * 1024 * 1024;
+/** Lebar varian yang dibuat. Varian tidak pernah lebih lebar dari foto aslinya. */
+export const LEBAR_VARIAN = [480, 960, 1600, 2400];
+
+export type { FotoRef } from "./foto-store-klien";
+import type { FotoRef } from "./foto-store-klien";
+
+const alamat = (slot: string, versi: number) => `/api/foto/${slot}?v=${versi}`;
 
 export interface FotoMeta {
   slot: string;
-  mime: string;
   bytes: number;
   versi: number;
+  lebar: number[];
+  asli: { w: number; h: number } | null;
 }
-
-const alamat = (slot: string, versi: number) => `/api/foto/${slot}?v=${versi}`;
 
 /** Daftar foto yang sudah diunggah (tanpa isinya). Bila database belum siap, hasilnya kosong dan situs memakai gambar bawaan. */
 export const daftarMeta = cache(async (): Promise<FotoMeta[]> => {
   if (!dbAktif()) return [];
   try {
     await siapkanSkema();
-    const r = await pool().query<{ slot: string; mime: string; bytes: number; versi: string }>(
-      "SELECT slot, mime, bytes, (extract(epoch from updated_at) * 1000)::bigint AS versi FROM foto",
+    const r = await pool().query<{ slot: string; bytes: number; versi: string; w: number | null; h: number | null; lebar: number[] }>(
+      `SELECT f.slot, f.bytes, (extract(epoch from f.updated_at) * 1000)::bigint AS versi, f.lebar AS w, f.tinggi AS h,
+              COALESCE(array_agg(v.lebar ORDER BY v.lebar) FILTER (WHERE v.lebar IS NOT NULL), '{}') AS lebar
+         FROM foto f LEFT JOIN foto_varian v ON v.slot = f.slot GROUP BY f.slot`,
     );
-    return r.rows.map((x) => ({ slot: x.slot, mime: x.mime, bytes: x.bytes, versi: Number(x.versi) }));
+    return r.rows.map((x) => ({ slot: x.slot, bytes: x.bytes, versi: Number(x.versi), lebar: x.lebar, asli: x.w && x.h ? { w: x.w, h: x.h } : null }));
   } catch (e) {
     console.error("Gagal membaca daftar foto:", e instanceof Error ? e.message : e);
     return [];
   }
 });
 
-/** Peta slot ke alamat foto. Slot tanpa foto unggahan tidak ada di peta. */
-export const petaFoto = cache(async (): Promise<Record<string, string>> => {
-  const peta: Record<string, string> = {};
-  for (const m of await daftarMeta()) peta[m.slot] = alamat(m.slot, m.versi);
+/** Peta slot ke rujukan foto. Slot tanpa foto unggahan tidak ada di peta. */
+export const petaFoto = cache(async (): Promise<Record<string, FotoRef>> => {
+  const peta: Record<string, FotoRef> = {};
+  for (const m of await daftarMeta()) peta[m.slot] = { u: alamat(m.slot, m.versi), w: m.lebar };
   return peta;
 });
 
-export async function bacaFoto(slot: string): Promise<{ mime: string; data: Buffer; versi: number } | null> {
-  if (!slotById(slot) || !dbAktif()) return null;
+/**
+ * Membaca foto. Dengan varian: memilih yang terkecil yang masih selebar `lebar` (atau yang terbesar bila tidak diminta).
+ * Foto lama tanpa varian dilayani apa adanya.
+ */
+export async function bacaFoto(slot: string, lebar?: number): Promise<{ mime: string; data: Buffer; versi: number } | null> {
+  if (!dbAktif()) return null;
   await siapkanSkema();
-  const r = await pool().query<{ mime: string; data: Buffer; versi: string }>(
-    "SELECT mime, data, (extract(epoch from updated_at) * 1000)::bigint AS versi FROM foto WHERE slot = $1",
+  const f = await pool().query<{ versi: string; mime: string; data: Buffer | null }>(
+    "SELECT (extract(epoch from updated_at) * 1000)::bigint AS versi, mime, data FROM foto WHERE slot = $1",
     [slot],
   );
-  const b = r.rows[0];
-  return b ? { mime: b.mime, data: b.data, versi: Number(b.versi) } : null;
+  const baris = f.rows[0];
+  if (!baris) return null;
+  const v = await pool().query<{ mime: string; data: Buffer }>(
+    `SELECT mime, data FROM foto_varian WHERE slot = $1
+      ORDER BY (lebar >= $2) DESC, CASE WHEN lebar >= $2 THEN lebar END ASC, lebar DESC LIMIT 1`,
+    [slot, lebar ?? 100000],
+  );
+  const pilih = v.rows[0] ?? (baris.data ? { mime: baris.mime, data: baris.data } : null);
+  return pilih ? { mime: pilih.mime, data: pilih.data, versi: Number(baris.versi) } : null;
 }
 
-export async function simpanFoto(slot: string, mime: string, data: Buffer): Promise<string> {
-  await siapkanSkema();
-  const r = await pool().query<{ versi: string }>(
-    `INSERT INTO foto (slot, mime, data, bytes, updated_at) VALUES ($1, $2, $3, $4, now())
-     ON CONFLICT (slot) DO UPDATE SET mime = $2, data = $3, bytes = $4, updated_at = now()
-     RETURNING (extract(epoch from updated_at) * 1000)::bigint AS versi`,
-    [slot, mime, data, data.length],
+/** Membuat varian WebP dari foto unggahan lalu menyimpannya. Mengembalikan alamat foto dan ukuran total. */
+export async function simpanFoto(slot: string, asli: Buffer): Promise<{ url: string; bytes: number; lebar: number[] }> {
+  const meta = await sharp(asli, { limitInputPixels: 60_000_000 }).metadata();
+  if (!meta.width || !meta.height) throw new Error("Gambar tidak terbaca");
+  const putar = (meta.orientation ?? 1) >= 5;
+  const W = putar ? meta.height : meta.width;
+  const H = putar ? meta.width : meta.height;
+
+  const kandidat = LEBAR_VARIAN.filter((w) => w < W);
+  const lebar = [...kandidat, Math.min(W, LEBAR_VARIAN[LEBAR_VARIAN.length - 1])].filter((w, i, a) => a.indexOf(w) === i);
+  const varian = await Promise.all(
+    lebar.map(async (w) => ({
+      w,
+      data: await sharp(asli, { limitInputPixels: 60_000_000 }).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 80, effort: 4 }).toBuffer(),
+    })),
   );
-  return alamat(slot, Number(r.rows[0].versi));
+  const total = varian.reduce((s, v) => s + v.data.length, 0);
+
+  const c = await pool().connect();
+  try {
+    await siapkanSkema();
+    await c.query("BEGIN");
+    const r = await c.query<{ versi: string }>(
+      `INSERT INTO foto (slot, mime, data, bytes, lebar, tinggi, updated_at) VALUES ($1, 'image/webp', NULL, $2, $3, $4, now())
+       ON CONFLICT (slot) DO UPDATE SET mime = 'image/webp', data = NULL, bytes = $2, lebar = $3, tinggi = $4, updated_at = now()
+       RETURNING (extract(epoch from updated_at) * 1000)::bigint AS versi`,
+      [slot, total, W, H],
+    );
+    await c.query("DELETE FROM foto_varian WHERE slot = $1", [slot]);
+    for (const v of varian) {
+      await c.query("INSERT INTO foto_varian (slot, lebar, mime, data, bytes) VALUES ($1, $2, 'image/webp', $3, $4)", [slot, v.w, v.data, v.data.length]);
+    }
+    await c.query("COMMIT");
+    return { url: alamat(slot, Number(r.rows[0].versi)), bytes: total, lebar };
+  } catch (e) {
+    await c.query("ROLLBACK");
+    throw e;
+  } finally {
+    c.release();
+  }
 }
 
 export async function hapusFoto(slot: string): Promise<void> {

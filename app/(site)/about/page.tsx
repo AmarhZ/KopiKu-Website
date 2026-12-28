@@ -3,24 +3,28 @@ import Link from "next/link";
 import { Gallery } from "@/components/Gallery";
 import { Pic } from "@/components/Pic";
 import { petaFoto } from "@/lib/foto-store";
-import { menuById } from "@/lib/menu";
+import { menuBawaan } from "@/lib/menu";
+import { getPengaturan } from "@/lib/pengaturan-store";
 
-export const metadata: Metadata = { title: "Tentang" };
+export const metadata: Metadata = {
+  title: "Tentang",
+  description: "Cerita KopiKu: kopi yang diseduh saat dipesan dan makanan dari dapur sendiri.",
+  alternates: { canonical: "/about" },
+};
 
 export const revalidate = 60;
 
 export default async function Tentang() {
   const fotos = await petaFoto();
+  const { p } = await getPengaturan();
   return (
     <>
       <div className="wrap center">
         <h1>Tentang KopiKu</h1>
-        <p className="lead">
-          KopiKu berangkat dari keinginan sederhana: punya tempat ngopi yang terasa seperti milik sendiri. Tempat datang pagi-pagi untuk sarapan, membuka laptop siang hari, atau bertemu teman sepulang kerja.
-        </p>
+        <p className="lead">{p.tentangLead}</p>
       </div>
       <div className="wrap split">
-        <Pic item={menuById("iced")} src={fotos["tentang-seduh"]} />
+        <Pic item={menuBawaan("iced")} src={fotos["tentang-seduh"]} sizes="(min-width:761px) 50vw, 100vw" />
         <div>
           <h2>Diseduh saat dipesan</h2>
           <p>Setiap gelas dibuat setelah Anda memesan. Espresso ditarik segar, susu dikocok per gelas, dan gula aren kami masak menjadi sirup untuk menu es kopi susu.</p>
@@ -32,7 +36,7 @@ export default async function Tentang() {
           <p>Roti panggang, pancake, nasi goreng, dan brownies disiapkan di dapur sendiri. Croissant dipanggang setiap pagi supaya renyah saat sampai di meja Anda.</p>
           <Link className="btn" href="/menu">Lihat menu &amp; harga</Link>
         </div>
-        <Pic item={menuById("pancake")} src={fotos["tentang-dapur"]} />
+        <Pic item={menuBawaan("pancake")} src={fotos["tentang-dapur"]} sizes="(min-width:761px) 50vw, 100vw" />
       </div>
       <Gallery fotos={fotos} />
       <div className="band">

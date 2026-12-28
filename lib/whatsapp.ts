@@ -1,9 +1,9 @@
 import { KAFE } from "./config";
-import { menuById, type MenuId } from "./menu";
+import { cariMenu, type MenuItem } from "./menu";
 import { rupiah } from "./format";
 
-export const waLink = (teks?: string): string =>
-  `https://wa.me/${KAFE.wa}` + (teks ? `?text=${encodeURIComponent(teks)}` : "");
+export const waLink = (wa: string, teks?: string): string =>
+  `https://wa.me/${wa}` + (teks ? `?text=${encodeURIComponent(teks)}` : "");
 
 export interface DetailPesanan {
   items: Record<string, number>;
@@ -12,10 +12,13 @@ export interface DetailPesanan {
   catatan: string;
 }
 
-export function pesanLengkap(d: DetailPesanan): string {
+export function pesanLengkap(d: DetailPesanan, menu: MenuItem[]): string {
   const baris = Object.entries(d.items)
     .filter(([, n]) => n > 0)
-    .map(([id, n]) => ({ m: menuById(id as MenuId), n }));
+    .flatMap(([id, n]) => {
+      const m = cariMenu(menu, id);
+      return m ? [{ m, n }] : [];
+    });
   const total = baris.reduce((s, { m, n }) => s + m.harga * n, 0);
   return (
     `Halo ${KAFE.nama}, saya mau pesan:\n` +

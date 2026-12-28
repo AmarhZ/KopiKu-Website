@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { MENU, type Kategori, type MenuItem } from "@/lib/menu";
+import type { Kategori, MenuItem } from "@/lib/menu";
+import type { FotoRef } from "@/lib/foto-store-klien";
 import { rupiah } from "@/lib/format";
 import { slotMenu } from "@/lib/slots";
 import { AddButton } from "./AddButton";
@@ -35,7 +36,7 @@ function cocok(m: MenuItem, kat: Kat, q: string, on: Saring[]): boolean {
   return true;
 }
 
-export function MenuExplorer({ fotos }: { fotos: Record<string, string> }) {
+export function MenuExplorer({ menu, fotos }: { menu: MenuItem[]; fotos: Record<string, FotoRef> }) {
   const [kat, setKat] = useState<Kat>("semua");
   const [tampilan, setTampilan] = useState<Tampilan>("foto");
   const [q, setQ] = useState("");
@@ -53,7 +54,7 @@ export function MenuExplorer({ fotos }: { fotos: Record<string, string> }) {
     return () => removeEventListener("hashchange", baca);
   }, []);
 
-  const daftar = useMemo(() => MENU.filter((m) => cocok(m, kat, q.trim().toLowerCase(), on)), [kat, q, on]);
+  const daftar = useMemo(() => menu.filter((m) => cocok(m, kat, q.trim().toLowerCase(), on)), [menu, kat, q, on]);
   const toggle = (s: Saring) => setOn((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]));
   const reset = () => { setKat("semua"); setQ(""); setOn([]); };
 
@@ -83,7 +84,7 @@ export function MenuExplorer({ fotos }: { fotos: Record<string, string> }) {
         </div>
       </div>
 
-      <p className="count" aria-live="polite">{daftar.length} dari {MENU.length} menu</p>
+      <p className="count" aria-live="polite">{daftar.length} dari {menu.length} menu</p>
 
       {daftar.length === 0 && (
         <div className="empty">

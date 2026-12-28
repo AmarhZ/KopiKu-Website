@@ -22,9 +22,42 @@ const SKEMA = `
 CREATE TABLE IF NOT EXISTS foto (
   slot       text PRIMARY KEY,
   mime       text NOT NULL,
-  data       bytea NOT NULL,
+  data       bytea,
   bytes      integer NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE foto ADD COLUMN IF NOT EXISTS lebar integer;
+ALTER TABLE foto ADD COLUMN IF NOT EXISTS tinggi integer;
+ALTER TABLE foto ALTER COLUMN data DROP NOT NULL;
+CREATE TABLE IF NOT EXISTS foto_varian (
+  slot  text NOT NULL REFERENCES foto(slot) ON DELETE CASCADE,
+  lebar integer NOT NULL,
+  mime  text NOT NULL,
+  data  bytea NOT NULL,
+  bytes integer NOT NULL,
+  PRIMARY KEY (slot, lebar)
+);
+CREATE TABLE IF NOT EXISTS pengaturan (
+  kunci text PRIMARY KEY,
+  nilai text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS menu (
+  id         text PRIMARY KEY,
+  urutan     integer NOT NULL,
+  nama       text NOT NULL,
+  kategori   text NOT NULL,
+  harga      integer NOT NULL,
+  deskripsi  text NOT NULL DEFAULT '',
+  catatan    text NOT NULL DEFAULT '',
+  warna      text NOT NULL DEFAULT '#c9d3bd',
+  suhu       text NOT NULL DEFAULT '-',
+  susu       boolean NOT NULL DEFAULT false,
+  vegetarian boolean NOT NULL DEFAULT false,
+  manis      boolean NOT NULL DEFAULT false,
+  pedas      boolean NOT NULL DEFAULT false,
+  label      text[] NOT NULL DEFAULT '{}',
+  habis      boolean NOT NULL DEFAULT false,
+  favorit    boolean NOT NULL DEFAULT false
 )`;
 
 /** Membuat tabel bila belum ada. Aman dipanggil berkali-kali. */
