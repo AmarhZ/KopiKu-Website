@@ -1,13 +1,31 @@
 import Link from "next/link";
 import { keluar } from "@/app/admin/actions";
+import { dbAktif } from "@/lib/db";
+import { hitungPesananBaru } from "@/lib/pesanan-store";
+import { hitungUlasanMenunggu } from "@/lib/ulasan-store";
 
-const TAB = [
-  { href: "/admin", id: "foto", label: "Foto" },
+type Tab = "foto" | "menu" | "teks" | "pesanan" | "ulasan";
+
+const TAB: { href: string; id: Tab; label: string }[] = [
+  { href: "/admin/pesanan", id: "pesanan", label: "Pesanan" },
+  { href: "/admin/ulasan", id: "ulasan", label: "Ulasan" },
   { href: "/admin/menu", id: "menu", label: "Menu & stok" },
+  { href: "/admin", id: "foto", label: "Foto" },
   { href: "/admin/teks", id: "teks", label: "Teks situs" },
 ];
 
-export function AdminTop({ aktif, judul, catatan }: { aktif: "foto" | "menu" | "teks"; judul: string; catatan?: string }) {
+async function hitung(): Promise<Partial<Record<Tab, number>>> {
+  if (!dbAktif()) return {};
+  try {
+    const [pesanan, ulasan] = await Promise.all([hitungPesananBaru(), hitungUlasanMenunggu()]);
+    return { pesanan, ulasan };
+  } catch {
+    return {};
+  }
+}
+
+export async function AdminTop({ aktif, judul, catatan }: { aktif: Tab; judul: string; catatan?: string }) {
+  const n = await hitung();
   return (
     <>
       <header className="adm-top">
@@ -22,7 +40,10 @@ export function AdminTop({ aktif, judul, catatan }: { aktif: "foto" | "menu" | "
       </header>
       <nav className="adm-tabs" aria-label="Bagian admin">
         {TAB.map((t) => (
-          <Link key={t.id} href={t.href} aria-current={t.id === aktif ? "page" : undefined}>{t.label}</Link>
+          <Link key={t.id} href={t.href} aria-current={t.id === aktif ? "page" : undefined}>
+            {t.label}
+            {!!n[t.id] && <span className="n" aria-label={`${n[t.id]} perlu ditangani`}>{n[t.id]}</span>}
+          </Link>
         ))}
       </nav>
     </>

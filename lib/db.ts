@@ -58,7 +58,31 @@ CREATE TABLE IF NOT EXISTS menu (
   label      text[] NOT NULL DEFAULT '{}',
   habis      boolean NOT NULL DEFAULT false,
   favorit    boolean NOT NULL DEFAULT false
-)`;
+);
+CREATE TABLE IF NOT EXISTS pesanan (
+  id          bigserial PRIMARY KEY,
+  dibuat      timestamptz NOT NULL DEFAULT now(),
+  status      text NOT NULL DEFAULT 'baru',
+  nama        text NOT NULL DEFAULT '',
+  pengambilan text NOT NULL,
+  catatan     text NOT NULL DEFAULT '',
+  total       integer NOT NULL,
+  item        jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS pesanan_dibuat_idx ON pesanan (dibuat DESC);
+CREATE TABLE IF NOT EXISTS ulasan (
+  id            bigserial PRIMARY KEY,
+  dibuat        timestamptz NOT NULL DEFAULT now(),
+  nama          text NOT NULL,
+  rating        smallint CHECK (rating BETWEEN 1 AND 5),
+  teks          text NOT NULL,
+  sumber        text NOT NULL DEFAULT 'Situs',
+  status        text NOT NULL DEFAULT 'menunggu',
+  kode_pesanan  text UNIQUE,
+  terverifikasi boolean NOT NULL DEFAULT false,
+  balasan       text
+);
+CREATE INDEX IF NOT EXISTS ulasan_status_idx ON ulasan (status, dibuat DESC)`;
 
 /** Membuat tabel bila belum ada. Aman dipanggil berkali-kali. */
 export function siapkanSkema(): Promise<void> {

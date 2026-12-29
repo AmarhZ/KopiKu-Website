@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAksi } from "./useFormAksi";
 import { simpanTeks, type HasilTeks } from "@/app/admin/teks/actions";
 import { KELOMPOK } from "@/lib/pengaturan";
 
 export function TeksForm({ nilai, bawaan }: { nilai: Record<string, string>; bawaan: Record<string, string> }) {
-  const [s, aksi, jalan] = useActionState<HasilTeks, FormData>(simpanTeks, {});
+  const { state: s, pending: jalan, ref, onSubmit } = useFormAksi(simpanTeks, {});
   return (
-    <form action={aksi}>
+    <form ref={ref} onSubmit={onSubmit}>
       {KELOMPOK.map((g) => (
         <fieldset key={g.judul} className="adm-group">
           <legend>{g.judul}</legend>

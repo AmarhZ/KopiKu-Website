@@ -2,7 +2,9 @@ import Link from "next/link";
 import { AddButton } from "@/components/AddButton";
 import { Foto } from "@/components/Foto";
 import { StatusPill } from "@/components/StatusPill";
-import { KAFE, TESTIMONI } from "@/lib/config";
+import { KAFE } from "@/lib/config";
+import { Bintang, KartuUlasan } from "@/components/Ulasan";
+import { ulasanTampil } from "@/lib/ulasan-store";
 import { getMenu } from "@/lib/menu-store";
 import { getPengaturan } from "@/lib/pengaturan-store";
 import { rupiah } from "@/lib/format";
@@ -27,7 +29,7 @@ function Kotak({ slot, label, sizes, className = "" }: { slot: string; label: st
 }
 
 export default async function Beranda() {
-  const [menu, { p, diubah }] = await Promise.all([getMenu(), getPengaturan()]);
+  const [menu, { p, diubah }, ul] = await Promise.all([getMenu(), getPengaturan(), ulasanTampil()]);
   const contoh = !diubah.includes("alamat1");
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.alamat.join(", "))}`;
   const bertanda = menu.filter((m) => m.favorit);
@@ -120,11 +122,21 @@ export default async function Beranda() {
         </div>
       </section>
 
-      {TESTIMONI.length > 0 && (
-        <section className="block wrap" id="testi">
-          <h2 style={{ marginBottom: 28 }}>Kata pelanggan</h2>
-          <div className="quotes">
-            {TESTIMONI.map((t) => <blockquote key={t.nama}>{t.teks}<cite>{t.nama}</cite></blockquote>)}
+      {ul.jumlah > 0 && (
+        <section className="hm-wrap hm-ulasan" id="ulasan">
+          <div className="head">
+            <h2>Kata pelanggan</h2>
+            <Link href="/ulasan">Semua ulasan dan tulis ulasan</Link>
+          </div>
+          {ul.rata !== null && (
+            <div className="ul-sum">
+              <b>{ul.rata.toFixed(1).replace(".", ",")}</b>
+              <Bintang n={ul.rata} />
+              <span>dari {ul.jumlah} ulasan pelanggan</span>
+            </div>
+          )}
+          <div className="ul-wrap">
+            {ul.ulasan.slice(0, 3).map((u) => <KartuUlasan key={u.id} u={u} />)}
           </div>
         </section>
       )}

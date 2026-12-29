@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { KAFE } from "@/lib/config";
 import { getPengaturan } from "@/lib/pengaturan-store";
 import { petaFoto } from "@/lib/foto-store";
@@ -39,7 +40,8 @@ export async function Footer() {
             <p>
               <a href={waLink(p.wa)}>{p.waTampil}</a>
               <br />
-              {p.ig ? <a href={p.ig} target="_blank" rel="noreferrer">Instagram</a> : "Melayani pesanan untuk rapat dan arisan."}
+              {p.ig ? <><a href={p.ig} target="_blank" rel="noreferrer">Instagram</a><br /></> : null}
+              <Link href="/ulasan">Ulasan pelanggan</Link>
             </p>
           </div>
         </div>

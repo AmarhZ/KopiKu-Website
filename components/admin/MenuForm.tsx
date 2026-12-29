@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormAksi } from "./useFormAksi";
 import { geser, hapus, simpanMenu, tambahBaru, ubahStok, type Hasil } from "@/app/admin/menu/actions";
 import type { MenuItem } from "@/lib/menu";
 
@@ -43,7 +44,7 @@ function Pesan({ s }: { s: Hasil }) {
 }
 
 export function MenuRow({ m, pertama, terakhir }: { m: MenuItem; pertama: boolean; terakhir: boolean }) {
-  const [s, aksi, jalan] = useActionState<Hasil, FormData>(simpanMenu, {});
+  const { state: s, pending: jalan, ref: refSimpan, onSubmit: kirimSimpan } = useFormAksi(simpanMenu, {});
   const [st, aksiStok, jalanStok] = useActionState<Hasil, FormData>(ubahStok, {});
   const [, aksiGeser, jalanGeser] = useActionState<Hasil, FormData>(geser, {});
   const [sh, aksiHapus, jalanHapus] = useActionState<Hasil, FormData>(hapus, {});
@@ -71,7 +72,7 @@ export function MenuRow({ m, pertama, terakhir }: { m: MenuItem; pertama: boolea
       <Pesan s={st} />
       <details>
         <summary>Ubah detail</summary>
-        <form action={aksi}>
+        <form ref={refSimpan} onSubmit={kirimSimpan}>
           <input type="hidden" name="id" value={m.id} />
           <Kolom m={m} />
           <div className="adm-act">
@@ -98,11 +99,11 @@ export function MenuRow({ m, pertama, terakhir }: { m: MenuItem; pertama: boolea
 }
 
 export function MenuBaru() {
-  const [s, aksi, jalan] = useActionState<Hasil, FormData>(tambahBaru, {});
+  const { state: s, pending: jalan, ref, onSubmit } = useFormAksi(tambahBaru, {}, true);
   return (
     <details className="adm-menu adm-new" id="baru">
       <summary>+ Tambah menu baru</summary>
-      <form action={aksi}>
+      <form ref={ref} onSubmit={onSubmit}>
         <Kolom />
         <p className="hint">Menu baru memakai gambar bawaan sederhana sampai Anda mengunggah fotonya di tab Foto.</p>
         <div className="adm-act">

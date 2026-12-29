@@ -12,7 +12,7 @@ export interface DetailPesanan {
   catatan: string;
 }
 
-export function pesanLengkap(d: DetailPesanan, menu: MenuItem[]): string {
+export function pesanLengkap(d: DetailPesanan, menu: MenuItem[], kode?: string): string {
   const baris = Object.entries(d.items)
     .filter(([, n]) => n > 0)
     .flatMap(([id, n]) => {
@@ -21,7 +21,7 @@ export function pesanLengkap(d: DetailPesanan, menu: MenuItem[]): string {
     });
   const total = baris.reduce((s, { m, n }) => s + m.harga * n, 0);
   return (
-    `Halo ${KAFE.nama}, saya mau pesan:\n` +
+    `Halo ${KAFE.nama}, saya mau pesan${kode ? ` (kode ${kode})` : ""}:\n` +
     baris.map(({ m, n }) => `- ${n}x ${m.nama} (${rupiah(m.harga * n)})`).join("\n") +
     `\nTotal: ${rupiah(total)}\nPengambilan: ${d.pengambilan}` +
     (d.nama ? `\nNama: ${d.nama}` : "") +

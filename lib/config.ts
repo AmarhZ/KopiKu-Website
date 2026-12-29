@@ -29,18 +29,10 @@ export const DEFAULT_TEKS: Record<string, string> = {
   tentangLead: "KopiKu berangkat dari keinginan sederhana: punya tempat ngopi yang terasa seperti milik sendiri. Tempat datang pagi-pagi untuk sarapan, membuka laptop siang hari, atau bertemu teman sepulang kerja.",
 };
 
-export interface Testimoni {
-  nama: string;
-  teks: string;
-}
-
 export interface FotoGaleri {
   judul: string;
   scene: "desk" | "bar" | "win" | "beans";
 }
-
-/** Isi dengan ulasan pelanggan asli. Bagian "Kata pelanggan" baru muncul jika daftar ini terisi. */
-export const TESTIMONI: Testimoni[] = [];
 
 export const GALERI: FotoGaleri[] = [
   { judul: "Meja kerja", scene: "desk" },
