@@ -11,11 +11,18 @@ export const LABEL_STATUS: Record<StatusPesanan, string> = {
 
 export const PENGAMBILAN = ["Ambil di kafe", "Diantar"] as const;
 
+export const PEMBAYARAN = ["kafe", "qris"] as const;
+export type Pembayaran = (typeof PEMBAYARAN)[number];
+export const LABEL_BAYAR: Record<Pembayaran, string> = { kafe: "Bayar di kafe", qris: "QRIS" };
+
 export interface ItemPesanan {
   id: string;
   nama: string;
+  /** Harga satuan, sudah termasuk tambahan dari pilihan. */
   harga: number;
   jumlah: number;
+  /** Nama varian dan tambahan yang dipilih, misalnya ["Dingin", "Besar"]. */
+  opsi?: string[];
 }
 
 export interface Pesanan {
@@ -28,6 +35,8 @@ export interface Pesanan {
   catatan: string;
   total: number;
   item: ItemPesanan[];
+  bayar: Pembayaran;
+  lunas: boolean;
 }
 
 export const kodePesanan = (id: number | string): string => `KK-${String(id).padStart(4, "0")}`;

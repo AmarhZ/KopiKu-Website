@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useFormAksi } from "./useFormAksi";
 import { geser, hapus, simpanMenu, tambahBaru, ubahStok, type Hasil } from "@/app/admin/menu/actions";
 import type { MenuItem } from "@/lib/menu";
+import { tulisOpsi } from "@/lib/opsi";
 
 function Kolom({ m }: { m?: MenuItem }) {
   return (
@@ -27,6 +28,10 @@ function Kolom({ m }: { m?: MenuItem }) {
       <label className="wide">Penjelasan<textarea name="deskripsi" defaultValue={m?.deskripsi} maxLength={300} rows={2} /></label>
       <label>Catatan singkat<input name="catatan" defaultValue={m?.catatan} maxLength={80} placeholder="Misalnya: Panas atau dingin" /></label>
       <label>Label (pisahkan koma)<input name="label" defaultValue={m?.label?.join(", ")} placeholder="Baru, Terlaris" /></label>
+      <label className="wide">Varian dan tambahan (opsional)
+        <textarea name="opsi" defaultValue={tulisOpsi(m?.opsi)} rows={4} spellCheck={false} placeholder={"Ukuran | wajib | 1 : Reguler, Besar +6000\nTambahan | opsional | 3 : Shot espresso +8000, Susu oat +8000"} />
+        <small className="hint">Satu kelompok per baris: <code>Nama | wajib atau opsional | jumlah maksimal dipilih : Pilihan, Pilihan +tambahan harga</code>. Kosongkan bila menu tidak punya pilihan.</small>
+      </label>
       <fieldset className="wide">
         <legend>Sifat menu</legend>
         <label className="cb"><input type="checkbox" name="susu" defaultChecked={m?.susu} /> Mengandung susu</label>

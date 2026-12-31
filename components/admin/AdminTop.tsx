@@ -4,12 +4,13 @@ import { dbAktif } from "@/lib/db";
 import { hitungPesananBaru } from "@/lib/pesanan-store";
 import { hitungUlasanMenunggu } from "@/lib/ulasan-store";
 
-type Tab = "foto" | "menu" | "teks" | "pesanan" | "ulasan";
+type Tab = "foto" | "menu" | "teks" | "pesanan" | "ulasan" | "bayar";
 
 const TAB: { href: string; id: Tab; label: string }[] = [
   { href: "/admin/pesanan", id: "pesanan", label: "Pesanan" },
   { href: "/admin/ulasan", id: "ulasan", label: "Ulasan" },
   { href: "/admin/menu", id: "menu", label: "Menu & stok" },
+  { href: "/admin/pembayaran", id: "bayar", label: "Pembayaran" },
   { href: "/admin", id: "foto", label: "Foto" },
   { href: "/admin/teks", id: "teks", label: "Teks situs" },
 ];

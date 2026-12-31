@@ -7,12 +7,14 @@ import type { Pengaturan } from "@/lib/pengaturan";
 interface Nilai {
   menu: MenuItem[];
   p: Pengaturan;
+  /** true bila pembayaran QRIS aktif. Kode QRIS sendiri tidak dikirim ke browser. */
+  qris: boolean;
 }
 const Ctx = createContext<Nilai | null>(null);
 
 /** Membagikan menu dan pengaturan dari server ke komponen browser (keranjang, penanda buka). */
-export function SitusProvider({ menu, p, children }: Nilai & { children: ReactNode }) {
-  return <Ctx.Provider value={{ menu, p }}>{children}</Ctx.Provider>;
+export function SitusProvider({ menu, p, qris, children }: Nilai & { children: ReactNode }) {
+  return <Ctx.Provider value={{ menu, p, qris }}>{children}</Ctx.Provider>;
 }
 
 export function useSitus(): Nilai {

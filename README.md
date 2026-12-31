@@ -67,3 +67,28 @@ Proyek butuh server (admin dan database), jadi pilih hosting Node seperti Vercel
 - Setiap aksi tulis memeriksa sesi lagi di server.
 - Pembatas percobaan login (5 kali per 10 menit per IP) disimpan di memori server, jadi hanya penahan dasar. Pakai kata sandi yang panjang.
 - Hanya satu akun admin bersama.
+
+## Varian dan tambahan menu
+
+Di admin, tab **Menu & stok**, buka "Ubah detail" sebuah menu. Kolom "Varian dan tambahan" berisi satu kelompok per baris:
+
+```
+Ukuran | wajib | 1 : Reguler, Besar +6000
+Tambahan | opsional | 3 : Shot espresso +8000, Susu oat +8000
+```
+
+Format: `Nama | wajib atau opsional | jumlah maksimal dipilih : Pilihan, Pilihan +tambahan harga`. Maksimal 6 kelompok, 12 pilihan per kelompok. Menu yang punya varian membuka jendela pilihan saat tombol tambah ditekan.
+
+- Harga satuan = harga menu + tambahan. Server menghitung ulang dari database dan menolak pilihan yang tidak ada, kurang dari yang wajib, atau melebihi batas.
+- Bila Anda mengganti **nama** sebuah pilihan, id internalnya ikut berubah. Keranjang lama pelanggan yang memuat pilihan itu otomatis diabaikan, bukan ditagih.
+- Menu bawaan memuat contoh varian (suhu, ukuran, gula, tambahan). Itu data contoh, sesuaikan dengan menu Anda.
+
+## Pembayaran QRIS
+
+Pelanggan memilih "QRIS (bayar sekarang)" di keranjang. Pesanan dicatat, lalu muncul kode QR dengan nominal yang sudah terisi, dan WhatsApp baru dibuka setelah pelanggan menekan "Sudah bayar? Kirim bukti".
+
+- Situs memakai **QRIS statis** milik Anda (awalnya dari berkas QRIS yang diberikan, merchant MARR). Kode statis diubah menjadi kode ber-nominal: tag 01 menjadi 12, ditambah tag 54, CRC dihitung ulang. Merchant, NMID, dan tujuan dana tidak berubah.
+- Ganti atau matikan QRIS di admin, tab **Pembayaran**: unggah gambar QRIS (PNG/JPG/WebP) atau tempel teks kodenya. Kode diperiksa (CRC, format, harus QRIS statis Indonesia) sebelum disimpan.
+- **Situs tidak bisa memastikan uang masuk.** Status "Belum dikonfirmasi" berubah menjadi "Lunas" hanya saat Anda menekan tombolnya di admin Pesanan, setelah mencocokkan nominal dan waktu dengan mutasi atau aplikasi merchant. Untuk konfirmasi otomatis dibutuhkan integrasi payment gateway (Midtrans, Xendit, dan sejenisnya).
+- QRIS ber-nominal dibuat dari kode statis. Kode ini belum diuji dengan aplikasi bank sungguhan. Uji dengan nominal kecil sebelum dibuka untuk pelanggan. Bila aplikasi tertentu menolaknya, pelanggan masih bisa memindai lalu mengetik nominal sendiri.
+- Nama yang tampil di aplikasi bank pelanggan adalah nama merchant di QRIS (saat ini "MARR"), bukan "KopiKu".

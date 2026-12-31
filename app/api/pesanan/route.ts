@@ -2,6 +2,7 @@ import { asalSama } from "@/lib/auth";
 import { ipDari, terlaluBanyak } from "@/lib/batas";
 import { dbAktif } from "@/lib/db";
 import { getMenu } from "@/lib/menu-store";
+import { gambarQris, getQris } from "@/lib/qris-store";
 import { getPengaturan } from "@/lib/pengaturan-store";
 import { periksaPesanan, simpanPesanan, type MasukanPesanan } from "@/lib/pesanan-store";
 import { pesanLengkap, waLink } from "@/lib/whatsapp";
@@ -26,18 +27,21 @@ export async function POST(req: Request) {
     nama: String(b.nama ?? "").trim(),
     pengambilan: String(b.pengambilan ?? ""),
     catatan: String(b.catatan ?? "").trim(),
+    pembayaran: (b.pembayaran ?? "kafe") as MasukanPesanan["pembayaran"],
   };
 
   const menu = await getMenu();
   const cek = periksaPesanan(masukan, menu);
   if (!cek.ok) return json({ galat: cek.galat }, 422);
+  const qris = masukan.pembayaran === "qris" ? await getQris() : null;
+  if (masukan.pembayaran === "qris" && !qris) return json({ galat: "Pembayaran QRIS sedang tidak tersedia. Pilih bayar di kafe." }, 422);
 
   try {
     const kode = await simpanPesanan(masukan, cek.item, cek.total);
     const { p } = await getPengaturan();
-    const itemsAman = Object.fromEntries(cek.item.map((x) => [x.id, x.jumlah]));
-    const href = waLink(p.wa, pesanLengkap({ ...masukan, items: itemsAman }, menu, kode));
-    return json({ ok: true, kode, total: cek.total, href });
+    const href = waLink(p.wa, pesanLengkap(masukan, menu, kode));
+    const gambar = qris ? await gambarQris(qris, cek.total) : undefined;
+    return json({ ok: true, kode, total: cek.total, href, ...(gambar && { qris: gambar, merchant: qris?.info.merchant }) });
   } catch (e) {
     console.error("Gagal mencatat pesanan:", e instanceof Error ? e.message : e);
     return json({ galat: "Pesanan tidak dapat dicatat." }, 500);

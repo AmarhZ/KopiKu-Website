@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { wajibAdmin, wajibDb } from "@/lib/admin-guard";
-import { hapusPesananLama, ubahStatusPesanan } from "@/lib/pesanan-store";
+import { hapusPesananLama, ubahLunas, ubahStatusPesanan } from "@/lib/pesanan-store";
 
 export interface HasilPesanan {
   ok?: string;
@@ -35,5 +35,20 @@ export async function bersihkan(_: HasilPesanan): Promise<HasilPesanan> {
   } catch (e) {
     console.error("Gagal membersihkan pesanan:", e instanceof Error ? e.message : e);
     return { galat: "Gagal menghapus." };
+  }
+}
+
+export async function setLunas(_: HasilPesanan, f: FormData): Promise<HasilPesanan> {
+  await wajibAdmin();
+  const tolak = wajibDb();
+  if (tolak) return { galat: tolak };
+  try {
+    const ada = await ubahLunas(Number(f.get("id")), f.get("lunas") === "1");
+    if (!ada) return { galat: "Pesanan QRIS tidak ditemukan." };
+    revalidatePath("/admin/pesanan");
+    return {};
+  } catch (e) {
+    console.error("Gagal mengubah status bayar:", e instanceof Error ? e.message : e);
+    return { galat: "Gagal menyimpan." };
   }
 }

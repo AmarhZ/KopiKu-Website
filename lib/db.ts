@@ -69,6 +69,9 @@ CREATE TABLE IF NOT EXISTS pesanan (
   total       integer NOT NULL,
   item        jsonb NOT NULL
 );
+ALTER TABLE menu ADD COLUMN IF NOT EXISTS opsi jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS bayar text NOT NULL DEFAULT 'kafe';
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS lunas boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS pesanan_dibuat_idx ON pesanan (dibuat DESC);
 CREATE TABLE IF NOT EXISTS ulasan (
   id            bigserial PRIMARY KEY,

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { cariMenu } from "@/lib/menu";
+import { rincianBaris } from "@/lib/whatsapp";
 import { useSitus } from "./SitusProvider";
 
 type Isi = Record<string, number>;
@@ -12,8 +12,9 @@ interface CartValue {
   total: number;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (id: string) => void;
-  change: (id: string, delta: number) => void;
+  /** Kunci baris dibuat dengan kunciBaris(id, pilihan). */
+  add: (kunci: string) => void;
+  change: (kunci: string, delta: number) => void;
   clear: () => void;
 }
 
@@ -55,16 +56,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setItems({}), []);
 
   const value = useMemo<CartValue>(() => {
-    // Menu yang sudah dihapus atau sedang habis tidak ikut dihitung.
-    const tersedia = (id: string) => {
-      const m = cariMenu(menu, id);
-      return m && !m.habis ? m : null;
+    // Baris yang menunya sudah dihapus, sedang habis, atau pilihannya sudah berubah tidak ikut dihitung.
+    const satuan = (kunci: string) => {
+      const r = rincianBaris(menu, kunci);
+      return r && !r.m.habis ? r.unit : null;
     };
-    const valid = Object.entries(items).filter(([id, n]) => n > 0 && tersedia(id));
+    const valid = Object.entries(items).filter(([k, n]) => n > 0 && satuan(k) !== null);
     return {
       items: Object.fromEntries(valid),
       count: valid.reduce((s, [, n]) => s + n, 0),
-      total: valid.reduce((s, [id, n]) => s + (tersedia(id)?.harga ?? 0) * n, 0),
+      total: valid.reduce((s, [k, n]) => s + (satuan(k) ?? 0) * n, 0),
       open,
       setOpen,
       add,
